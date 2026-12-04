@@ -9,6 +9,7 @@ Diese Dokumentation beschreibt die Spielregeln, die aktuelle technische Umsetzun
 - [Erweiterung: Hauptwaage](03_Erweiterungen/Hauptwaage_Kombinationen.md)
 - [Erweiterungsvorschlaege](03_Erweiterungen/Erweiterungsvorschlaege.md)
 - [iPad- und iPhone-Version](IPad-Version.md)
+- [Weiteres Projekt: Either Or – Website-Umsetzungsplan](04_Andere_Spiele/EitherOr_Website_Umsetzungsplan.md)
 
 ## Empfohlene Reihenfolge
 
