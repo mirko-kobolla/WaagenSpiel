@@ -17,12 +17,22 @@ Als technische Referenz dient [König und Bettler](https://mirko-kobolla.github.
 
 ## Vorgeschlagene Architektur
 
+### Unabhängigkeit von WaagenSpiel
+
+Either Or soll ein eigenständig start- und spielbares Webprojekt im selben Repository sein, keine Erweiterung der bestehenden WaagenSpiel-Anwendung:
+
+- Der Webclient liegt in einem eigenen Ordner, vorgeschlagen: `Web/EitherOr/`, mit eigenem Einstiegspunkt (`index.html`), Styles, Skripten und Ressourcen.
+- Er wird weder in das WaagenSpiel-.NET-Projekt eingebunden noch benötigt er dessen Programmcode, Startprozess oder lokale Spieldaten. Änderungen an einem Spiel dürfen den Build oder Start des anderen nicht voraussetzen.
+- Die Website wird unabhängig veröffentlicht. Bei aktiviertem GitHub Pages ist ein eigener Pfad wie `/WaagenSpiel/either-or/` möglich; alternativ kann sie separat gehostet werden. Die konkrete URL hängt von der Repository-Pages-Konfiguration ab.
+- Beide Spiele können gleichzeitig in verschiedenen Tabs oder auf verschiedenen Geräten laufen. Ein Neustart oder Verbindungsabbruch in einem Spiel darf den Zustand des anderen nicht verändern.
+- Browser-Speicher (z. B. Wiederbeitritt-Tokens) erhält eigene `either-or`-Schlüssel, getrennt von WaagenSpiel.
+
 ### PeerJS-Raum
 
 - **Host-Spieler:** eröffnet den Raum, verwaltet Lobby und Spielablauf und ist während der Partie die maßgebliche Instanz für Regeln, Timer, Entscheidungen und Punkte.
 - **Teilnehmende:** verbinden sich über einen kurzen Raum-Code und erhalten ausschließlich die für sie bestimmten geheimen Daten sowie den öffentlichen Spielstand.
-- **Nachrichten:** versionierte, typisierte Nachrichten für Beitritt, Zustandsabgleich, Entscheidungen, Minispiel-Aktionen, Host-Steuerung und Fehler.
-- **Raum-Code:** lesbarer Code, der auf eine eindeutige Peer-ID abgebildet wird. Kollisionen müssen erkannt und beim Erstellen erneut versucht werden.
+- **Nachrichten:** versionierte, typisierte Either-Or-Nachrichten für Beitritt, Zustandsabgleich, Entscheidungen, Minispiel-Aktionen, Host-Steuerung und Fehler. Der Handshake kennzeichnet das Spiel und die Protokollversion; fremde oder inkompatible Nachrichten werden abgelehnt.
+- **Raum-Code:** lesbarer, für Either Or reservierter Code (z. B. mit Präfix `EO-`), der auf eine eindeutige Peer-ID abgebildet wird. Kollisionen müssen erkannt und beim Erstellen erneut versucht werden.
 - **Wiederbeitritt:** ein lokaler, zufälliger Spieler-Token ermöglicht die Zuordnung nach einem Reload oder kurzen Verbindungsabbruch. Der Host synchronisiert anschließend den aktuellen Zustand.
 - **Spielerlimit:** maximal 24 Teilnehmende; Beitritt nach Spielstart ist standardmäßig gesperrt, außer es wird später eine klare Regel dafür festgelegt.
 
@@ -79,12 +89,12 @@ Solange eine Regel offen ist, sollte sie im Datenmodell konfigurierbar bzw. in d
 
 ### Etappe 1 – Projektgerüst und PeerJS-Lobby
 
-- Statisches Webprojekt mit klar getrennten Bereichen für Oberfläche, Spielzustand, Peer-Kommunikation und Minispiele anlegen.
+- Eigenständiges statisches Webprojekt unter `Web/EitherOr/` mit eigenem Einstiegspunkt und klar getrennten Bereichen für Oberfläche, Spielzustand, Peer-Kommunikation und Minispiele anlegen.
 - PeerJS-Raum erstellen und per Code beitreten lassen.
 - Host- und Client-Verbindung, Spielerlimit, Reconnect-Token, Wiederverbindung und gefilterten Zustandsabgleich umsetzen.
 - Verbindungsstatus sichtbar machen und verständliche Fehlerfälle für ungültigen Code, volle Lobby und fehlendes PeerJS behandeln.
 
-**Abnahme:** Bis zu 24 Browser können derselben Lobby beitreten; Reload eines Teilnehmenden führt nach Wiederverbindung zum richtigen Spieler und zum aktuellen Lobby-Zustand.
+**Abnahme:** Bis zu 24 Browser können derselben Lobby beitreten; Reload eines Teilnehmenden führt nach Wiederverbindung zum richtigen Spieler und zum aktuellen Lobby-Zustand. Either Or startet unabhängig vom WaagenSpiel-Projekt und nutzt eigene Raum- und Browser-Speicher-Namespaces.
 
 ### Etappe 2 – Gemeinsamer Spielablauf
 
@@ -118,7 +128,8 @@ In dieser Reihenfolge jeweils ein Minispiel samt eigenen Tests und UI integriere
 - Finale Rangliste und bestätigte Belohnungsregeln implementieren.
 - Mobile Bedienung, Barrierefreiheit, Lade-/Offline-Zustände und PeerJS-Fehlermeldungen prüfen.
 - Tests für Regel- und Grenzfälle sowie Mehrspieler-Durchläufe mit bis zu 24 Verbindungen durchführen.
-- Statische Veröffentlichung (zum Beispiel GitHub Pages) einrichten und PeerJS-Verbindungen in der veröffentlichten Umgebung testen.
+- Statische Veröffentlichung (zum Beispiel als eigener Pfad auf GitHub Pages) einrichten, ohne die bestehende WaagenSpiel-Anwendung oder deren Veröffentlichung zu ersetzen; PeerJS-Verbindungen in der veröffentlichten Umgebung testen.
+- Beide Spiele unabhängig starten und gleichzeitig in getrennten Tabs testen; sicherstellen, dass Räume, Nachrichten und gespeicherte Spielzustände nicht vermischt werden.
 - Hosting-Ausfall, Host-Reload und vollständigen Host-Verlust dokumentieren; Host-Übergabe nur ergänzen, wenn der Spielzustand sicher und vollständig übertragen werden kann.
 
 ## Teststrategie
