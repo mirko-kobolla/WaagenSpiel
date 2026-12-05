@@ -71,21 +71,17 @@ PeerJS bietet in dieser Architektur keine vertrauenswürdige, unabhängige Spiel
 
 ## Vorgehen in Etappen
 
-### Etappe 0 – Regeln festlegen (vor der vollständigen Implementierung)
+### Etappe 0 – Festgelegte Regeln als Umsetzungsvorgabe
 
-Die aktuelle Regeldatei beschreibt 10 Entscheidungen, enthält aber bisher nur Entscheidungen 1–7. Zusätzlich sind einzelne Schwellenwerte und Verweise nicht durchgehend einheitlich. Vor der Programmierung der betroffenen Auflösungen sollten folgende Punkte entschieden und in einer konsistenten Regelübersicht festgehalten werden:
+Der Regelstand umfasst sieben Entscheidungen; Entscheidungen 8–10 gibt es nicht. Für die Umsetzung gelten folgende Festlegungen:
 
-- Entscheidungen 8–10 und die endgültige Reihenfolge aller 10 Entscheidungen und vier Minispiele.
-- Preisgeld-Mission: Die aktuelle detaillierte Regel nennt mindestens 13 von 24 für Gemeinwohl; ältere Formulierungen nennen andere Schwellen. Außerdem sind Preisgeld-Token, Top-5-Gewinn und Auszahlung an Eigeninteresse-Spieler eindeutig abzugrenzen.
-- Entscheidung 2/3: Team- oder Einzelmodus wird vor Count the Rectangles gewählt; nach dem Spiel folgt die Punkteverteilung. Frühere Textstellen verweisen teils auf andere Entscheidungsnummern.
-- Count the Rectangles: Bildung der 3er-Teams, Kapitänsbestimmung, Umgang mit nicht durch drei teilbarer Spielerzahl und genaue Verteilung der +7/-4 Punkte.
-- Count the Cubes: Was passiert mit der letzten Person, wenn das Spiel endet, sobald Platz 23 richtig geantwortet hat? Wie werden Nichtantworten und Gleichstände gewertet?
-- Rechenturm: verfügbare Bausteine und Zielzahl, Rechenreihenfolge, Turmhöhe, Bietgleichstände, Ausführungszeit und Ende der Runde.
-- Memory Poker: Dauer der Merkphase und Auswahlzeit, Poker-Hand-Rangfolge inklusive Gleichständen, genaue Duellreihenfolge, Ausscheiden und Spielende sowie Wechsel-/Herausforderungsregeln.
-- Entscheidung 6/7: genaue Zeitbasis und Effekt, wenn der gewählte Modus die nötige Mehrheit verfehlt oder beide Schwellen erreicht werden.
-- Bedeutung von „Piece“, Wohnbereich/Gefängnis und die konkrete finale Belohnungs- und Ausscheidungslogik.
+- **Entscheidung 2 und Count the Rectangles:** Vor dem Minispiel wird gewählt, ob man in einem 3er-Team spielt und mit wem, oder einzeln. Direkt nach dem Minispiel und vor Entscheidung 3 erfolgt die passende Punkteverteilung. Es gibt keine anderen Teamgrößen.
+- **Count the Cubes:** Die richtigen Antworten bestimmen die Ränge nach Geschwindigkeit. Das Spiel endet nach der richtigen Antwort der vorletzten Person; die letzte Person erhält automatisch den letzten Rang. Dieser Rang gibt in späteren Minispielen bei Gleichständen Vorrang.
+- **Entscheidung 7:** Nominierung gilt ab 12 Stimmen, das Treppen-System ab 13 Stimmen. Bei 24 Spielern können nicht beide Bedingungen gleichzeitig erfüllt sein.
+- **Preisgeld-Mission:** Bei Entscheidung 4 gilt die Schwelle von mindestens 13 aus 24 für Gemeinwohl; bei Erreichen erhalten die Top 5 den festgelegten Gewinn und es wird ein Token of Prize gewonnen.
+- **Entscheidung 6:** Die Option „Ja“ verlängert die Zeit um 20 Sekunden.
 
-Solange eine Regel offen ist, sollte sie im Datenmodell konfigurierbar bzw. in der Oberfläche als nicht implementiert gekennzeichnet sein – nicht stillschweigend durch eine angenommene Regel ersetzt werden.
+Die nachfolgenden Minispiel-Spezifikationen sind die Grundlage für die Umsetzung. Regeln werden nicht durch abweichende Annahmen ersetzt.
 
 ### Etappe 1 – Projektgerüst und PeerJS-Lobby
 
@@ -107,7 +103,7 @@ Solange eine Regel offen ist, sollte sie im Datenmodell konfigurierbar bzw. in d
 
 ### Etappe 3 – Entscheidungen und Abstimmungen
 
-- Alle zehn Entscheidungen als datengetriebene Regeln modellieren, sobald Etappe 0 abgeschlossen ist.
+- Alle sieben Entscheidungen als datengetriebene Regeln modellieren.
 - Unterschiedliche Gruppenentscheidungen und Mehrheitsbedingungen unterstützen.
 - Wahlen bis zur gemeinsamen Auflösung geheim halten; Abgaben, Enthüllung und Ergebnis nachvollziehbar darstellen.
 - Schutz gegen doppelte, verspätete oder phasenfremde Abgaben testen.
@@ -116,10 +112,22 @@ Solange eine Regel offen ist, sollte sie im Datenmodell konfigurierbar bzw. in d
 
 In dieser Reihenfolge jeweils ein Minispiel samt eigenen Tests und UI integrieren:
 
-1. **Count the Cubes:** Anzeige der Würfelstruktur, Zahleneingabe, 20-Sekunden-Sperre bei falscher Antwort und Geschwindigkeitsrang.
-2. **Count the Rectangles:** Gitterrunden, parallele Antworten, Sperre nach falscher Antwort, zweimaliger Rundensieg, Team-/Einzelwertung und Entscheidungs-3-Auflösung.
-3. **Rechenturm:** Gebotsphase, Gleichstandsregel, Bau-/Zeitphase, Ergebnisprüfung und Punktestand bis zum Ziel von vier Punkten.
-4. **Memory Poker:** 4×4-Merkfeld, verdeckte Auswahl, Gemeinschaftskarten, Pokerwertung und die festgelegte Ausscheidungs-/Duellstruktur.
+1. **Count the Cubes:** Würfelstruktur mit verdeckten Innenwürfeln anzeigen. Falsche Antworten sperren die Eingabe 20 Sekunden. Die richtigen Antworten werden nach Geschwindigkeit gereiht; das Spiel endet nach der richtigen Antwort der vorletzten Person, die letzte Person erhält automatisch den letzten Rang. Diese Rangfolge dient in späteren Minispielen als Gleichstands-Vorrang.
+2. **Count the Rectangles:** Spieler wählen zuvor in Entscheidung 2 ein 3er-Team (einschließlich Teamzuordnung) oder Einzelspiel. Alle zählen gleichzeitig; falsche Antworten sperren bis zum nächsten Gitter, zwei gewonnene Runden beenden die Teilnahme am Minispiel. Teams teilen +7 bzw. -4 Punkte; Einzelspieler erhalten +7 bzw. verlieren 3. Entscheidung 3 wird direkt nach dem Spiel zur Verteilung der Team-Punkte bzw. zum Einzelspieler-Zusatzduell abgegeben.
+3. **Rechenturm:**
+   - Vier Bauplätze stehen nebeneinander. Zu Rundenbeginn werden alle für die Runde vorgegebenen Rechen- und Zahlenblöcke gemischt und als ein Turm auf Platz 1 gestapelt; Plätze 2–4 dienen zum Umbau. Die aktuelle Blockliste lautet: `3, -2, +5, -7, +7, ×3, ×5, +3, 5, +2, -5, 2, -3, 7, ×2, ×7`.
+   - Pro Runde wird eine zufällige Zielzahl von 10 bis 99 vorgegeben. Die Anzahl der Blöcke liegt unter 20 und muss so gewählt werden, dass die Aufgabe lösbar ist.
+   - Ein Zug nimmt einen einzelnen Block oder einen zusammenhängenden Teilstapel von der Spitze eines Turms, darf diesen einmal vollständig umdrehen und setzt ihn auf einen der vier Plätze.
+   - Es wird strikt von oben nach unten ohne Punkt-vor-Strich gerechnet. Am Ende müssen alle für die Runde vorgegebenen Blöcke wieder einen einzigen geschlossenen Turm bilden; oben muss ein Block ohne Vorzeichen liegen. Es werden keine Blöcke hinzugefügt oder entfernt.
+   - Beim Bieten nennen Spieler die benötigten Züge. Bei gleichem niedrigstem Gebot gewinnt der Spieler mit dem besseren Count-the-Cubes-Rang. Nach Zuschlag hat die Person 30 Sekunden, um das Gebot auszuführen.
+   - Die Runde endet nach dem letzten gebotenen Zug oder nach Ablauf der Zeit. Ist der Turm gültig und ergibt er die Zielzahl, erhält die Person 1 Punkt; andernfalls gibt es keinen Punktabzug. Neue Runden laufen, bis jemand 4 Punkte erreicht.
+4. **Memory Poker:**
+   - Ein gemischtes 32-Karten-Skatblatt (7 bis Ass in vier Farben) wird verwendet. 16 zufällige Karten werden als 4×4-Raster ausgelegt; die übrigen bleiben ungenutzt verdeckt.
+   - Zu Beginn jedes Duells wird das Raster 30 Sekunden aufgedeckt und danach umgedreht. Die Duellanten wählen abwechselnd je eine Karte; jede Auswahl dauert höchstens 10 Sekunden. Der Herausforderer vom niedrigeren Rang beginnt. Es wird weitergewählt, bis beide fünf Karten haben. Bei Zeitablauf wird der betreffenden Person zufällig eine noch verfügbare Karte zugeteilt.
+   - Pokerhände werden von stark nach schwach gewertet: Royal Flush, Straight Flush, Vierling, Full House, Flush, Straße, Drilling, zwei Paare, ein Paar, höchste Karte. Die niedrigste Straße ist Ass–7–8–9–10. Die höhere Hand gewinnt; bei gleicher Kategorie entscheidet zuerst der Wert der Kombination, danach die höchsten Beikarten. Bei völligem Gleichstand wird das Duell mit 16 neu gezogenen Karten wiederholt.
+   - Die Startplätze richten sich nach dem aktuellen Gesamtrang. Im Treppen-System fordert der niedrigste aktive Platz den direkt darüber liegenden heraus. Bei Sieg tauschen die beiden die Plätze; der Aufsteiger fordert weiter nach oben heraus. Bei Niederlage endet dessen Serie und der Zug wechselt zurück zum untersten aktiven Platz. Verliert der unterste aktive Spieler, scheidet er aus und die Leiter verkürzt sich.
+   - Im Nominierungsmodus wählt der unterste aktive Spieler einen beliebigen höher platzierten Gegner. Bei Sieg rückt er genau einen Platz auf und darf erneut frei herausfordern; bei Niederlage wechselt der Zug zurück zum untersten aktiven Platz. Eine Niederlage des untersten Spielers bedeutet Ausscheiden.
+   - Das Minispiel endet, sobald die Leiter einschließlich des Duells um Platz 1 gegen Platz 2 ausgespielt ist.
 
 **Abnahme:** Jede Phase lässt sich mit mehreren Test-Clients durchspielen; Punkte und nächste Phase bleiben nach Wiederverbindung konsistent.
 
